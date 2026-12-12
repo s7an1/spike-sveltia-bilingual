@@ -4,11 +4,14 @@
 
 backend:
   name: github
-  # SPIKE placeholders — replaced with the throwaway private repo at run time.
-  repo: OWNER/spike-sveltia-bilingual
+  # Spike-only private repository (owner-created 2026-12-12).
+  repo: s7an1/spike-sveltia-bilingual
   branch: main
   # Official unmodified authenticator on Cloudflare Workers (sveltia/sveltia-cms-auth).
-  base_url: https://sveltia-cms-auth-spike.SUBDOMAIN.workers.dev
+  # EXPECTED value: the official deploy flow keeps the Worker named after its repo
+  # (sveltia-cms-auth) on the account's verified workers.dev subdomain (spont4e).
+  # If the deployed Worker URL differs, edit this single line and nothing else.
+  base_url: https://sveltia-cms-auth.spont4e.workers.dev
   auth_methods: [oauth]
   squash_merges: true
 

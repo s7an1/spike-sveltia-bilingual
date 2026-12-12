@@ -1,0 +1,31 @@
+# SPIKE-ONLY required check (throwaway harness).
+# Purpose: give the spike a deterministic, required GitHub check so that
+#   * red  => Sveltia CMS "Publish" cannot merge the draft PR (ADR §13 gate), and
+#   * green => Sveltia CMS "Publish" merges and Cloudflare Pages starts deploying.
+# The Cloudflare Pages preview deployment is still created independently for every PR;
+# this workflow is the *required status check* the branch protection rule waits on.
+name: content-check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Least privilege: this check only reads the repository.
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      # No dependencies to install: the harness uses only Node built-ins.
+      - name: Content contract check
+        run: node scripts/check-content.mjs .
+      - name: Minimal build
+        run: node scripts/build.mjs .

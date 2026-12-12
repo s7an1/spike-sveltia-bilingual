@@ -1,0 +1,11 @@
+{
+  "name": "spike-sveltia-bilingual",
+  "private": true,
+  "version": "0.0.0-spike",
+  "type": "module",
+  "scripts": {
+    "check": "node scripts/check-content.mjs .",
+    "build": "node scripts/build.mjs ."
+  },
+  "engines": { "node": ">=20" }
+}

@@ -1,0 +1,149 @@
+# SPIKE-ONLY Sveltia CMS configuration (throwaway harness).
+# Contract source: ADR §5.1 (CMS contract, media, security) and §14 (smallest experiment).
+# Validated against https://unpkg.com/@sveltia/cms/schema/sveltia-cms.json
+
+backend:
+  name: github
+  # SPIKE placeholders — replaced with the throwaway private repo at run time.
+  repo: OWNER/spike-sveltia-bilingual
+  branch: main
+  # Official unmodified authenticator on Cloudflare Workers (sveltia/sveltia-cms-auth).
+  base_url: https://sveltia-cms-auth-spike.SUBDOMAIN.workers.dev
+  auth_methods: [oauth]
+  squash_merges: true
+
+# Sveltia Preview Workflow = draft PR on Save, merge on Publish.
+publish_mode: preview
+
+site_url: https://spike-sveltia-bilingual.pages.dev
+
+# ADR §5.1: empty optional fields must be omitted, not written as null/"".
+output:
+  omit_empty_optional_fields: true
+
+# ADR §5.3: files live in public/media, public URLs use /media.
+media_folder: /public/media
+public_folder: /media
+
+# ADR §4.2: localized ASCII slug is the filename.
+slug:
+  encoding: ascii
+  clean_accents: true
+  lowercase: true
+  maxlength: 80
+
+collections:
+  # ------------------------------------------------------------------ English
+  - name: posts_en
+    label: Posts — English
+    label_singular: Post — English
+    folder: /src/content/posts/en
+    create: true
+    extension: md
+    format: yaml-frontmatter
+    identifier_field: title
+    # ADR §5.1 / §7.5: no silent alias accumulation.
+    aliases_field: false
+    preview_path: /blog/{{slug}}/
+    slug:
+      template: "{{title}}"
+      editable: [create, update]
+      hint: >-
+        URL slug = filename. Lowercase ASCII words separated by single hyphens,
+        e.g. my-first-note. Changing it after publication changes the public URL;
+        add a public/_redirects line on the same branch to keep the old URL alive.
+      pattern:
+        - ^[a-z0-9]+(-[a-z0-9]+)*$
+        - Use only lowercase ASCII letters, digits and single hyphens.
+    fields:
+      - name: title
+        label: Title
+        widget: string
+        hint: Human-readable title. Also the source of the initial slug.
+      - name: description
+        label: Description
+        widget: text
+        hint: One or two sentences used for listings and social previews.
+      - name: date
+        label: Date
+        widget: datetime
+        type: date
+        format: YYYY-MM-DD
+        default: "{{now}}"
+      - name: updated
+        label: Updated date (optional)
+        widget: datetime
+        type: date
+        format: YYYY-MM-DD
+        required: false
+        hint: Leave empty unless the post was materially revised.
+      - name: translationId
+        label: Translation ID (UUID)
+        widget: uuid
+        hint: >-
+          Stable identity shared by the EN and BG version of the same post.
+          Copy this UUID into the other language's entry before its first save.
+          Never change it when renaming the slug.
+      - name: image
+        label: Cover image (optional)
+        widget: image
+        required: false
+        hint: Optional. Uploaded to public/media and referenced as /media/...
+      - name: body
+        label: Body
+        widget: markdown
+
+  # ---------------------------------------------------------------- Bulgarian
+  - name: posts_bg
+    label: Posts — Български
+    label_singular: Post — Български
+    folder: /src/content/posts/bg
+    create: true
+    extension: md
+    format: yaml-frontmatter
+    identifier_field: title
+    aliases_field: false
+    preview_path: /bg/blog/{{slug}}/
+    slug:
+      template: "{{title}}"
+      editable: [create, update]
+      hint: >-
+        URL slug = filename. Latin lowercase ASCII words, e.g. samostoqtelen-post.
+        Changing it after publication changes /bg/blog/<slug>/ and requires a
+        public/_redirects line on the same branch to keep the old URL alive.
+      pattern:
+        - ^[a-z0-9]+(-[a-z0-9]+)*$
+        - Use only lowercase ASCII letters, digits and single hyphens.
+    fields:
+      # Field parity with posts_en is a hard contract (ADR §5.1).
+      - name: title
+        label: Заглавие
+        widget: string
+      - name: description
+        label: Описание
+        widget: text
+      - name: date
+        label: Дата
+        widget: datetime
+        type: date
+        format: YYYY-MM-DD
+        default: "{{now}}"
+      - name: updated
+        label: Дата на обновяване (по избор)
+        widget: datetime
+        type: date
+        format: YYYY-MM-DD
+        required: false
+      - name: translationId
+        label: Translation ID (UUID)
+        widget: uuid
+        hint: >-
+          Поставете тук UUID на английската версия, ако това е превод.
+          Оставете генерирания, ако материалът е само на български.
+      - name: image
+        label: Корица (по избор)
+        widget: image
+        required: false
+      - name: body
+        label: Текст
+        widget: markdown

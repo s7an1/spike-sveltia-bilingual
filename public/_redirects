@@ -1,1 +1,2 @@
 # SPIKE: Cloudflare Pages static redirects (ADR §5.2 / §7.5).
+/spike-old-url /blog/harness-green-en/ 301
